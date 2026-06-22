@@ -21,9 +21,11 @@ var csvToJsonParser = new CsvToJsonParser(new JsonSerializerOptions()
 var fsEvents = new RxFsEvents(folderToObserve);
 
 var csvCreations = fsEvents
-        .Where(e => e.ChangeType == WatcherChangeTypes.Created)
-        .Where(e => 
-        Path.GetExtension(e.Name) == ".csv");
+        .Where(e => e.ChangeType is 
+            WatcherChangeTypes.Created
+            or WatcherChangeTypes.Changed
+            or WatcherChangeTypes.Renamed)
+        .Where(e => Path.GetExtension(e.Name) == ".csv");
 
 var subscription = csvCreations.Subscribe(
     onNext: e =>
